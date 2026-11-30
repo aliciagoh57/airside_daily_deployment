@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airside Daily Deployment</title>
+<style>
+:root{--teal:#3B82C4;--pale:#EAF3FC;--bg:#F3F7FC;--line:#D7E4F1;--text:#263746;--muted:#718397}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--teal);color:white;padding:18px}
+header h1{font-size:20px;margin:0}
+header p{font-size:12px;margin:5px 0 0}
+main{max-width:850px;margin:14px auto;padding:0 11px 35px}
+.section{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
+h2{font-size:16px;margin:0 0 9px}
+h3{font-size:14px;margin:12px 0 7px}
+.hint,.small{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--pale);padding:12px;border-radius:9px}
+.stat strong{display:block;font-size:22px;color:var(--teal)}
+.stat span{font-size:11px;color:var(--muted)}
+.groups{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.group{display:flex;align-items:center;gap:7px;background:#F2F7FC;padding:9px;border-radius:8px;font-size:13px}
+input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px}
+.search{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.suggestions{display:grid;gap:5px;margin-top:6px}
+.suggestion{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:10px;border:1px solid var(--line);background:#F8FBFF;border-radius:8px;color:var(--text)}
+.suggestion small{display:block;color:var(--muted);font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{background:var(--pale);padding:6px 8px;border-radius:7px;font-size:12px}
+.chip button{margin-left:6px;border:0;background:white;color:#a33;border-radius:5px}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 13px;font-weight:650}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--teal);color:white}
+.secondary{background:var(--pale);color:var(--teal)}
+.danger{background:#fff0ef;color:#a33}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.message{padding:9px;border-radius:8px;font-size:12px;margin-top:9px}
+.ok{background:var(--pale);color:#245C91}
+.warn{background:#fff3df;color:#80540d}
+.post{background:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px}
+.post h3{margin:0 0 8px;font-size:15px}
+.post ol{margin:0;padding-left:26px}
+.post li{padding:5px 2px;border-bottom:1px solid #edf1f5;font-size:14px}
+.post li:last-child{border:0}
+.officer-id{font-weight:700}
+.id-normal{color:#263746}
+.id-female{color:#c2185b}
+.id-xray{color:#1769aa}
+.id-female-xray{color:#7b1fa2}
+.manual-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.manual-row select{padding:7px;border:1px solid var(--line);border-radius:7px;background:white;max-width:170px}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+summary{font-size:13px;font-weight:650;cursor:pointer}
+.tablewrap{overflow:auto;max-height:360px;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:11px}
+td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#EDF4FB;position:sticky;top:0}
+.history-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.history-controls select{padding:10px;border:1px solid var(--line);border-radius:8px;background:white;flex:1;min-width:150px}
+.history-record{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-box{background:#F2F7FC;padding:11px;border-radius:9px}
+.role-box h3{margin:0 0 8px;color:var(--teal)}
+.role-select{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;background:white;font-size:14px;color:var(--text)}
+.role-option{display:flex;align-items:center;gap:8px;padding:7px 2px;font-size:13px}
+.role-option input{flex-shrink:0}
+.post-support{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line)}
+.post-support select{padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--teal);font-size:13px}
+.support-entry{display:inline-flex;align-items:center;gap:5px;margin:5px 5px 0 0;padding:5px 8px;background:var(--pale);border-radius:6px;font-size:12px;font-weight:650;color:var(--teal)}
+.support-entry button{padding:1px 5px;margin-left:3px;background:white;color:#a33;font-size:12px}
+.support-summary{background:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:9px}
+.support-summary h3{margin:0 0 8px;color:var(--teal)}
+.backup-driver-option{display:flex;align-items:center;gap:9px;padding:10px 3px;border-bottom:1px solid var(--line);font-size:13px}
+.backup-driver-option:last-child{border-bottom:0}
+.backup-driver-option input{flex-shrink:0}
+.backup-driver-tag{color:var(--teal);font-size:11px;font-weight:650}
+.remove-deployed{margin-left:8px;width:24px;height:24px;padding:0;border-radius:50%;background:#FFF0F0;color:#C04B5A;font-size:17px;font-weight:700;line-height:24px;vertical-align:middle}
+.remove-deployed:hover{background:#FBDDDD}
+#imagePreview{display:none;width:100%;height:auto;margin-top:12px;border:1px solid var(--line);border-radius:8px}
+#deploymentCapture{background:#fff;color:#263746;width:100%;padding:20px}
+#deploymentCapture .capture-title{text-align:center;border-bottom:2px solid #3B82C4;padding-bottom:12px;margin-bottom:15px}
+#deploymentCapture .capture-title h2{color:#3B82C4;font-size:21px;margin:0 0 5px}
+#deploymentCapture .capture-title p{color:#718397;font-size:12px;margin:0}
+#deploymentCapture .post{border:1px solid #D7E4F1;border-radius:8px;padding:13px;margin-bottom:12px;background:white;break-inside:avoid}
+#deploymentCapture .post h3{color:#3B82C4;font-size:16px;margin:0 0 8px}
+#deploymentCapture .post li{font-size:14px;padding:7px 2px}
+#deploymentCapture .capture-role{border:1px solid #D7E4F1;border-radius:8px;padding:13px;margin-bottom:12px;background:white}
+#deploymentCapture .capture-role h3{color:#3B82C4;font-size:16px;margin:0 0 8px}
+#deploymentCapture .support-summary{border:1px solid #D7E4F1;border-radius:8px;padding:13px;margin-bottom:12px}
+#deploymentCapture .support-summary h3{color:#3B82C4}
+.capture-footer{text-align:center;color:#718397;font-size:10px;border-top:1px solid #D7E4F1;padding-top:10px;margin-top:8px}
+.link-input{width:100%;padding:11px;border:1px solid var(--line);border-radius:8px;font-size:14px;margin-top:5px}
+@media(max-width:520px){
+.stats{grid-template-columns:repeat(3,1fr)}
+.groups{grid-template-columns:repeat(2,1fr)}
+.manual-row{align-items:flex-start}
+.role-grid{grid-template-columns:1fr}
+}
+@media print{
+header{background:white;color:black}
+.no-print,details{display:none!important}
+body{background:white}
+.section,.post{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Airside Daily Deployment</h1>
+<p>Daily Deployment · Standby Management · Officer History · TL Rotation</p>
+</header>
+<main>
+
+<section class="section">
+<h2>Monthly Live Roster Link</h2>
+<p class="hint">Enter the Google Sheets link for the current month. The link is saved in this browser and can be updated when a new monthly Sheet is created. Current setup stores and opens the link; automatic reading of a restricted company Sheet still requires an approved access method.</p>
+<input class="link-input" id="rosterSheetLink" type="url" placeholder="Paste monthly Google Sheets link here">
+<div class="actions no-print">
+<button class="primary" onclick="saveRosterLink()">Save Link</button>
+<button class="secondary" onclick="openRosterLink()">Open Google Sheet</button>
+</div>
+<div id="rosterLinkMessage" class="small" style="margin-top:8px"></div>
+</section>
+
+<section class="section">
+<h2>Daily Manpower</h2>
+<p class="hint">Normal Officers include Female Officers and X-Ray Operators. Standby Officers and PP Drivers are excluded.</p>
+<div class="stats">
+<div class="stat"><strong id="totalCount">0</strong><span>Normal Officers</span></div>
+<div class="stat"><strong id="femaleCount">0</strong><span>Female Officers</span></div>
+<div class="stat"><strong id="xrayCount">0</strong><span>X-Ray Operators</span></div>
+</div>
+<p class="small" id="manpowerNote"></p>
+</section>
+
+<section class="section">
+<h2>Off Day Groups</h2>
+<p class="hint">Select the Groups that are OFF today.</p>
+<div class="groups" id="groups"></div>
+<h3>Double Off</h3>
+<input class="search" id="doubleInput" placeholder="Enter Officer ID" oninput="searchById('double')">
+<div class="suggestions" id="doubleSuggestions"></div>
+<div class="chips" id="doubleList"></div>
+<h3>Leave</h3>
+<input class="search" id="leaveInput" placeholder="Enter Officer ID" oninput="searchById('leave')">
+<div class="suggestions" id="leaveSuggestions"></div>
+<div class="chips" id="leaveList"></div>
+<h3>Standby Officers</h3>
+<input class="search" id="standbyInput" placeholder="Enter Officer ID" oninput="searchById('standby')">
+<div class="suggestions" id="standbySuggestions"></div>
+<div class="chips" id="standbyList"></div>
+<div id="dailyMessage"></div>
+</section>
+
+<section class="section">
+<h2>Standby Drivers</h2>
+<p class="hint">Manually select these Officers when required. Selected Officers will be added directly to PP Deployment and counted in the PP headcount. They will not be included in Daily Manpower or other automatic Duty Posts.</p>
+<div id="backupPPOptions"></div>
+</section>
+
+<section class="section">
+<h2>Deployment</h2>
+<p class="hint">Select the PS and APS for the day before generating the deployment.</p>
+<div class="role-grid no-print">
+<div class="role-box">
+<h3>PS</h3>
+<select id="psSelect" class="role-select" onchange="setDailyPS(this.value)">
+<option value="">Select PS</option>
+</select>
+</div>
+<div class="role-box">
+<h3>APS</h3>
+<div id="apsOptions"></div>
+<p class="small">You can select one or both APS Officers.</p>
+</div>
+</div>
+<p class="hint" style="margin-top:10px">The first Officer listed under each automatic post is the Team Leader. PP Drivers are assigned automatically to PP and do not participate in TL Rotation. Standby Officers are manually assigned by PS.</p>
+<div class="actions no-print">
+<button class="primary" onclick="generate()">Generate Deployment</button>
+<button class="secondary" onclick="saveDeploymentImage()">Save Deployment Image</button>
+<button class="danger" onclick="clearDeployment()">Clear</button>
+</div>
+<div id="deploymentMessage"></div>
+<div id="deploymentResults"></div>
+<img id="imagePreview" alt="Deployment image preview">
+<div class="actions no-print" id="imageActions" style="display:none">
+<button class="primary" onclick="shareDeploymentImage()">Share / Save Image</button>
+<button class="secondary" onclick="downloadDeploymentImage()">Download Image</button>
+</div>
+<p class="hint no-print" id="imageHint"></p>
+</section>
+
+<section class="section">
+<h2>Deployment History</h2>
+<p class="hint">Saved by date, including PS, APS, manual assignments, Standby Officers, PP Drivers and ER / ASU support assignments. Rotation history continues across months in this browser.</p>
+<div class="history-controls no-print">
+<select id="historySelect" onchange="viewHistory(this.value)">
+<option value="">Select a saved deployment</option>
+</select>
+<button class="secondary" onclick="showTodayDeployment()">Today</button>
+</div>
+<div id="historyMessage" class="small" style="margin-top:9px"></div>
+<div id="historyResults"></div>
+<h3>Officer History Lookup</h3>
+<p class="hint">Select an Officer to view all recorded deployment dates and posts.</p>
+<select id="officerHistorySelect" class="search" onchange="viewOfficerHistory(this.value)">
+<option value="">Select Officer</option>
+</select>
+<div id="officerHistoryResults"></div>
+</section>
+
+<section class="section">
+<h2>Not Deployed Officers</h2>
+<p class="hint">PS can manually assign the remaining Officers.</p>
+<div id="remainingList" class="small">Generate deployment first.</div>
+</section>
+
+<section class="section">
+<h2>Standby Officers — Manual Key-in Deployment</h2>
+<p class="hint">Standby Officers are excluded from automatic deployment. PS can select a Duty Post here. Once selected, the Officer will automatically appear in the corresponding Deployment list. Extra manpower is allowed.</p>
+<div id="standbyManualList" class="small">No Standby Officers selected.</div>
+</section>
+
+<section class="section">
+<details>
+<summary>Advanced — Officer Eligibility</summary>
+<p class="hint">Untick any Duty Post that an Officer is not qualified to perform. Driver records are shown for reference; PP assignment is automatic.</p>
+<input class="search" id="rosterSearch" placeholder="Search name or ID" oninput="renderRoster()">
+<div class="tablewrap">
+<table>
+<thead>
+<tr><th>ID</th><th>Name</th><th>Type</th><th>Group</th><th>Female</th><th>X-Ray</th><th>TL</th><th>Driver</th><th>G1</th><th>GS19</th><th>W7</th><th>W3A</th></tr>
+</thead>
+<tbody id="rosterBody"></tbody>
+</table>
+</div>
+</details>
+</section>
+</main>
+
+<div style="position:absolute;left:-10000px;top:0;width:700px">
+<div id="deploymentCapture"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+const SEED = [
+{id:"19354",name:"VASU",type:"APO",group:1,xray:1,tl:1},
+{id:"178182",name:"MIRZA",type:"APO",group:1},
+{id:"178942",name:"MACRIC",type:"APO",group:1},
+{id:"181554",name:"MARCUS",type:"APO",group:1},
+{id:"181547",name:"TILAGA",type:"APO",group:1,female:1},
+{id:"178208",name:"SYAFIQ",type:"APO",group:2,tl:1},
+{id:"97638",name:"HUANG",type:"APO",group:2,xray:1,tl:1},
+{id:"150285",name:"TAMIL",type:"APO",group:2,female:1,tl:1},
+{id:"123133",name:"SIA",type:"APO",group:2,tl:1},
+{id:"180862",name:"KOO",type:"APO",group:2},
+{id:"118722",name:"WEI HAO",type:"APO",group:3,xray:1},
+{id:"178580",name:"FAIZ",type:"APO",group:3,tl:1},
+{id:"179452",name:"WONG",type:"APO",group:3,female:1},
+{id:"180504",name:"AMI SOFFIAN",type:"APO",group:3},
+{id:"165152",name:"BAO",type:"APO",group:3},
+{id:"151516",name:"LOGESHWARAN",type:"APO",group:3},
+{id:"176341",name:"LAW",type:"APO",group:4},
+{id:"182250",name:"NURHAYANA",type:"APO",group:4,female:1},
+{id:"123801",name:"YUE",type:"APO",group:4,xray:1,tl:1},
+{id:"107245",name:"SYAZWAN",type:"APO",group:5},
+{id:"175740",name:"YEE LIN",type:"APO",group:5,female:1},
+{id:"179129",name:"LOW",type:"APO",group:5},
+{id:"181629",name:"ADRIENNE",type:"APO",group:5,female:1},
+{id:"176961",name:"DEBBIE",type:"APO",group:6,female:1},
+{id:"180748",name:"LEE",type:"APO",group:6},
+{id:"182183",name:"ELHANCS",type:"APO",group:6},
+{id:"101455",name:"LAU",type:"APO",group:6},
+{id:"156643",name:"FRANCIS",type:"APO",group:6,xray:1,tl:1},
+{id:"64417",name:"LAU",type:"AVSO",group:1,xray:1},
+{id:"182207",name:"IMRAN",type:"AVSO",group:1},
+{id:"155568",name:"THARMA",type:"AVSO",group:2,xray:1},
+{id:"181865",name:"ADILAH",type:"AVSO",group:2,female:1},
+{id:"157472",name:"RAVIN",type:"AVSO",group:3},
+{id:"157992",name:"ARVIN",type:"AVSO",group:4,xray:1},
+{id:"180494",name:"SELVA",type:"AVSO",group:4},
+{id:"155530",name:"GEETA",type:"AVSO",group:5,female:1,xray:1},
+{id:"181319",name:"LIM",type:"AVSO",group:5},
+{id:"56456",name:"GANGA",type:"AVSO",group:6,female:1},
+{id:"106507",name:"THANA",type:"AVSO",group:6,xray:1}
+];
+
+const DRIVER_SEED = [
+{id:"118393",name:"MUN KIN",type:"DRIVER",group:1,driver:1},
+{id:"72471",name:"YAP WW",type:"DRIVER",group:2,driver:1},
+{id:"109787",name:"SAFIE",type:"DRIVER",group:2,driver:1,xray:1,tl:1},
+{id:"88541",name:"LEONG",type:"DRIVER",group:3,driver:1},
+{id:"97632",name:"WANG",type:"DRIVER",group:4,driver:1,xray:1,tl:1},
+{id:"167938",name:"AMIR",type:"DRIVER",group:4,driver:1,xray:1,tl:1},
+{id:"26448",name:"SHAHRUL",type:"DRIVER",group:5,driver:1},
+{id:"44684",name:"ONG",type:"DRIVER",group:5,driver:1},
+{id:"64551",name:"YAP CS",type:"DRIVER",group:5,driver:1}
+];
+
+const BACKUP_PP_DRIVERS = [
+{id:"35937",name:"Chan"},
+{id:"46918",name:"Navindar Singh"},
+{id:"75712",name:"Chia"}
+];
+
+const POSTS=[
+{id:"G1",slots:6,xray:true},
+{id:"GS19",slots:7,xray:true},
+{id:"W7",slots:7,xray:true},
+{id:"W3A",slots:2,xray:false}
+];
+
+const EXTRA_POSTS=[
+{id:"Landside",slots:null},
+{id:"SATCC",slots:null},
+{id:"CG2",slots:null},
+{id:"CEPO",slots:null},
+{id:"DHL / C4",slots:null}
+];
+
+const SUPPORT_ELIGIBLE_POSTS=["G1","GS19","W7","W3A","PP","CG2"];
+const SUPPORT_TYPES=["ER APO","ER AVSO","ASU APO","ASU AVSO"];
+
+const PS_OPTIONS=[
+{id:"35937",name:"Chan"},
+{id:"46918",name:"Navindar Singh"},
+{id:"75712",name:"Chia"}
+];
+
+const APS_OPTIONS=[
+{id:"46918",name:"Navindar Singh"},
+{id:"75712",name:"Chia"}
+];
+
+const MANUAL_POSTS=[
+"G1","GS19","W7","W3A","PP","CG2","Landside","SATCC","CEPO","DHL / C4"
+];
+
+const EXCLUDED=new Set(["35937","46918","75712"]);
+
+let officers=[...SEED,...DRIVER_SEED].map(o=>({
+...o,
+female:!!o.female,
+xray:!!o.xray,
+tl:!!o.tl,
+driver:!!o.driver,
+eligible:{G1:true,GS19:true,W7:true,W3A:true}
+}));
+
+let offGroups=new Set();
+let doubleOff=new Set();
+let onLeave=new Set();
+let standbySelected=new Set();
+let backupPPSelected=new Set();
+let lastAssignments=null;
+let manualAssignments={};
+let postSupportAssignments={};
+let selectedPS="";
+let selectedAPS=[];
+let currentImageBlob=null;
+let currentImageFile=null;
+
+const STORE="sduPlannerDataV3";
+const ROTATION="sduPlannerTLRotationV1";
+const HISTORY="sduPlannerDeploymentHistoryV2";
+const ROSTER_LINK_KEY="sduPlannerMonthlyRosterLinkV1";
+
+/* DATE */
+function todayKey(){
+const d=new Date();
+return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function displayDate(key){
+if(!key)return "";
+const p=key.split("-");
+return p[2]+"/"+p[1]+"/"+p[0];
+}
+
+/* MONTHLY GOOGLE SHEETS LINK */
+function saveRosterLink(){
+const input=document.getElementById("rosterSheetLink");
+const link=(input.value||"").trim();
+const message=document.getElementById("rosterLinkMessage");
+
+if(!link){
+localStorage.removeItem(ROSTER_LINK_KEY);
+message.textContent="Google Sheets link cleared.";
+return;
+}
+
+try{
+const parsed=new URL(link);
+if(parsed.protocol!=="https:"){
+message.textContent="Please enter a valid HTTPS Google Sheets link.";
+return;
+}
+localStorage.setItem(ROSTER_LINK_KEY,link);
+message.textContent="Monthly Google Sheets link saved in this browser.";
+}catch(e){
+message.textContent="Invalid link. Please paste the full Google Sheets URL.";
+}
+}
+function openRosterLink(){
+const link=(document.getElementById("rosterSheetLink").value||"").trim()||localStorage.getItem(ROSTER_LINK_KEY)||"";
+if(!link){
+document.getElementById("rosterLinkMessage").textContent="Please enter and save a Google Sheets link first.";
+return;
+}
+try{
+const parsed=new URL(link);
+if(parsed.protocol!=="https:")throw new Error("Invalid protocol");
+window.open(parsed.href,"_blank","noopener");
+}catch(e){
+document.getElementById("rosterLinkMessage").textContent="Invalid Google Sheets link.";
+}
+}
+function loadRosterLink(){
+document.getElementById("rosterSheetLink").value=localStorage.getItem(ROSTER_LINK_KEY)||"";
+}
+
+/* SAVE AND LOAD */
+function save(){
+try{
+localStorage.setItem(STORE,JSON.stringify({
+officers,offGroups:[...offGroups],doubleOff:[...doubleOff],
+onLeave:[...onLeave],standbySelected:[...standbySelected],
+backupPPSelected:[...backupPPSelected],selectedPS,selectedAPS,
+postSupportAssignments
+}));
+}catch(e){}
+}
+function load(){
+try{
+const data=JSON.parse(localStorage.getItem(STORE)||"null");
+if(!data)return;
+if(Array.isArray(data.officers)){
+const map=new Map(data.officers.map(o=>[String(o.id),o]));
+officers=officers.map(o=>{
+const old=map.get(o.id);
+if(!old)return o;
+return {...o,eligible:{...o.eligible,...(old.eligible||{})}};
+});
+}
+offGroups=new Set(data.offGroups||[]);
+doubleOff=new Set(data.doubleOff||[]);
+onLeave=new Set(data.onLeave||[]);
+standbySelected=new Set(data.standbySelected||data.otSelected||[]);
+backupPPSelected=new Set((data.backupPPSelected||[]).filter(id=>BACKUP_PP_DRIVERS.some(o=>o.id===id)));
+selectedPS=data.selectedPS||"";
+if(Array.isArray(data.selectedAPS))selectedAPS=data.selectedAPS;
+else if(data.selectedAPS)selectedAPS=[data.selectedAPS];
+else selectedAPS=[];
+selectedAPS=selectedAPS.filter(id=>APS_OPTIONS.some(o=>o.id===id));
+postSupportAssignments=data.postSupportAssignments||{};
+SUPPORT_ELIGIBLE_POSTS.forEach(post=>{
+if(!Array.isArray(postSupportAssignments[post]))postSupportAssignments[post]=[];
+});
+}catch(e){}
+}
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+/* PS AND APS */
+function renderRoleOptions(){
+const ps=document.getElementById("psSelect");
+ps.innerHTML='<option value="">Select PS</option>'+
+PS_OPTIONS.map(o=>`<option value="${o.id}">${o.id} — ${esc(o.name)}</option>`).join("");
+ps.value=selectedPS;
+renderAPSOptions();
+}
+function renderAPSOptions(){
+document.getElementById("apsOptions").innerHTML=APS_OPTIONS.map(o=>`
+<label class="role-option">
+<input type="checkbox" value="${o.id}" ${selectedAPS.includes(o.id)?"checked":""}
+onchange="setDailyAPS('${o.id}',this.checked)">
+<span>${o.id} — ${esc(o.name)}</span>
+</label>`).join("");
+}
+function setDailyPS(id){selectedPS=id;save();updateAfterManualChange();}
+function setDailyAPS(id,checked){
+if(checked){if(!selectedAPS.includes(id))selectedAPS.push(id);}
+else selectedAPS=selectedAPS.filter(x=>x!==id);
+save();renderAPSOptions();updateAfterManualChange();
+}
+function getRoleOfficer(role,id){
+const list=role==="PS"?PS_OPTIONS:APS_OPTIONS;
+return list.find(o=>o.id===id)||null;
+}
+function renderRoleAssignments(assignments){
+const psList=assignments.PS||[];
+const apsList=assignments.APS||[];
+return `
+<div class="post"><h3>PS</h3>
+${psList.length?`<ol>${psList.map(o=>`<li><span class="officer-id id-normal">${esc(o.id)}</span> — ${esc(o.name)}</li>`).join("")}</ol>`:'<p class="small">Not selected.</p>'}
+</div>
+<div class="post"><h3>APS</h3>
+${apsList.length?`<ol>${apsList.map(o=>`<li><span class="officer-id id-normal">${esc(o.id)}</span> — ${esc(o.name)}</li>`).join("")}</ol>`:'<p class="small">Not selected.</p>'}
+</div>`;
+}
+
+/* DAILY MANPOWER */
+function renderGroups(){
+document.getElementById("groups").innerHTML=[1,2,3,4,5,6].map(n=>`
+<label class="group"><input type="checkbox" ${offGroups.has(n)?"checked":""} onchange="toggleGroup(${n},this.checked)">Group ${n}</label>`).join("");
+}
+function toggleGroup(n,on){on?offGroups.add(n):offGroups.delete(n);save();refresh();}
+function searchById(type){
+const input=document.getElementById(type+"Input");
+const target=document.getElementById(type+"Suggestions");
+const q=input.value.trim().toLowerCase();
+if(!q){target.innerHTML="";return;}
+const found=officers.filter(o=>!EXCLUDED.has(o.id)&&(o.id.toLowerCase().includes(q)||o.name.toLowerCase().includes(q))).slice(0,8);
+target.innerHTML=found.map(o=>`
+<button class="suggestion" onclick="addPerson('${type}','${o.id}')">
+<span><b>${o.id} — ${esc(o.name)}</b>
+<small>${o.driver?"PP Driver":o.type+" · Group "+o.group}${o.female?" · Female":""}${o.xray?" · X-Ray":""}${o.tl?" · TL":""}</small></span><b>Add</b></button>`).join("")||'<span class="small">No matching Officer found.</span>';
+}
+function addPerson(type,id){
+if(type==="double"){doubleOff.add(id);standbySelected.delete(id);}
+if(type==="leave"){onLeave.add(id);standbySelected.delete(id);}
+if(type==="standby"){standbySelected.add(id);doubleOff.delete(id);onLeave.delete(id);}
+document.getElementById(type+"Input").value="";
+document.getElementById(type+"Suggestions").innerHTML="";
+save();refresh();
+if(lastAssignments)updateAfterManualChange();
+}
+function removePerson(type,id){
+if(type==="double")doubleOff.delete(id);
+if(type==="leave")onLeave.delete(id);
+if(type==="standby"){standbySelected.delete(id);delete manualAssignments["standby:"+id];}
+save();refresh();
+if(lastAssignments)updateAfterManualChange();
+}
+function renderChips(type,set){
+const target=document.getElementById(type+"List");
+const list=[...set].map(id=>officers.find(o=>o.id===id)).filter(Boolean);
+target.innerHTML=list.length?list.map(o=>`<span class="chip">${o.id} — ${esc(o.name)}<button onclick="removePerson('${type}','${o.id}')">×</button></span>`).join(""):'<span class="small">None selected.</span>';
+}
+function getStandby(){return officers.filter(o=>standbySelected.has(o.id));}
+
+/* STANDBY DRIVERS */
+function renderBackupPPDrivers(){
+const target=document.getElementById("backupPPOptions");
+target.innerHTML=BACKUP_PP_DRIVERS.map(o=>`
+<label class="backup-driver-option">
+<input type="checkbox" ${backupPPSelected.has(o.id)?"checked":""} onchange="toggleBackupPPDriver('${o.id}',this.checked)">
+<span><b>${o.id} — ${esc(o.name)}</b><span class="backup-driver-tag"> · Standby Driver</span></span>
+</label>`).join("");
+}
+function toggleBackupPPDriver(id,checked){
+if(!BACKUP_PP_DRIVERS.some(o=>o.id===id))return;
+if(checked)backupPPSelected.add(id);else backupPPSelected.delete(id);
+save();renderBackupPPDrivers();
+if(lastAssignments)updateAfterManualChange();
+}
+function getBackupPPDriverRecords(){
+return BACKUP_PP_DRIVERS.filter(o=>backupPPSelected.has(o.id)).map(o=>({
+id:o.id,name:o.name,type:"DRIVER",female:false,xray:false,isTL:false,isDriver:true,manual:true,isBackupDriver:true
+}));
+}
+
+/* NORMAL POOL */
+function getPool(){
+return officers.filter(o=>!o.driver&&!EXCLUDED.has(o.id)&&!standbySelected.has(o.id)&&!offGroups.has(o.group)&&!doubleOff.has(o.id)&&!onLeave.has(o.id));
+}
+function getAvailableDrivers(){
+return officers.filter(o=>o.driver&&!EXCLUDED.has(o.id)&&!standbySelected.has(o.id)&&!offGroups.has(o.group)&&!doubleOff.has(o.id)&&!onLeave.has(o.id));
+}
+function refresh(){
+renderGroups();renderChips("double",doubleOff);renderChips("leave",onLeave);renderChips("standby",standbySelected);renderBackupPPDrivers();
+const pool=getPool();
+const availableDrivers=getAvailableDrivers();
+document.getElementById("totalCount").textContent=pool.length;
+document.getElementById("femaleCount").textContent=pool.filter(o=>o.female).length;
+document.getElementById("xrayCount").textContent=pool.filter(o=>o.xray).length;
+document.getElementById("manpowerNote").textContent="Standby: "+standbySelected.size+" · Double Off: "+doubleOff.size+" · On Leave: "+onLeave.size+" · Available PP Drivers: "+availableDrivers.length;
+document.getElementById("dailyMessage").innerHTML=`<div class="message ok">Normal available Officers: ${pool.length}. Standby Officers: ${standbySelected.size}. Available PP Drivers: ${availableDrivers.length}.</div>`;
+renderStandbyManual();
+}
+
+/* HISTORY AND ROTATION */
+function getHistory(){
+try{return JSON.parse(localStorage.getItem(HISTORY)||"{}")}catch(e){return {};}
+}
+
+/* Get only real deployment dates before today.
+   This prevents today's previous generation from affecting a new generation. */
+function getPastHistory(){
+const history=getHistory();
+const today=todayKey();
+return Object.keys(history)
+.filter(date=>date<today)
+.sort()
+.map(date=>({date,record:history[date]}));
+}
+
+/* Count how many times an Officer has been assigned to a specific post
+   before today, across all saved months. */
+function getOfficerPostCount(id,post){
+let count=0;
+getPastHistory().forEach(({record})=>{
+const list=record.assignments?.[post]||[];
+if(Array.isArray(list)&&list.some(o=>String(o.id)===String(id)))count++;
+});
+return count;
+}
+
+/* Count total previous deployment assignments, excluding PS and APS roles. */
+function getOfficerTotalCount(id){
+let count=0;
+getPastHistory().forEach(({record})=>{
+Object.entries(record.assignments||{}).forEach(([key,list])=>{
+if(["PS","APS","postSupportAssignments"].includes(key)||!Array.isArray(list))return;
+if(list.some(o=>String(o.id)===String(id)))count++;
+});
+});
+return count;
+}
+
+/* Count repeats to the same post during the current calendar month. */
+function getOfficerMonthPostCount(id,post){
+const month=todayKey().slice(0,7);
+let count=0;
+getPastHistory().forEach(({date,record})=>{
+if(date.slice(0,7)!==month)return;
+const list=record.assignments?.[post]||[];
+if(Array.isArray(list)&&list.some(o=>String(o.id)===String(id)))count++;
+});
+return count;
+}
+
+/* Find the Officer's most recent actual deployment post.
+   OFF / Leave / non-deployment days do not create records and are skipped.
+   Manual deployment is included because it is saved in assignments. */
+function getPreviousWorkingPost(id){
+const past=getPastHistory().reverse();
+for(const item of past){
+const assignments=item.record.assignments||{};
+for(const [post,list] of Object.entries(assignments)){
+if(["PS","APS","postSupportAssignments"].includes(post)||!Array.isArray(list))continue;
+if(list.some(o=>String(o.id)===String(id))){
+return {date:item.date,post};
+}
+}
+}
+return null;
+}
+
+/* Stable daily tie-breaker */
+function dailyTie(id){
+const s=id+"-"+todayKey();let h=0;
+for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+return Math.abs(h);
+}
+function addToPost(assign,post,o,used,rotation,isTL=false){
+assign[post].push({id:o.id,name:o.name,type:o.type,female:o.female,xray:o.xray,isTL,manual:false});
+used.add(o.id);
+if(isTL)rotation[o.id]=(Number(rotation[o.id])||0)+1;
+}
+
+/* Candidate priority:
+   1. Avoid same post as previous actual working deployment.
+   2. Minimise same-post assignments in current month.
+   3. Minimise lifetime assignments to this post.
+   4. Balance total deployments.
+   5. Balance TL rotation and daily tie-breaker. */
+function candidateSort(a,b,post,rotation){
+const aPrevious=getPreviousWorkingPost(a.id);
+const bPrevious=getPreviousWorkingPost(b.id);
+const aConsecutive=aPrevious&&aPrevious.post===post?1:0;
+const bConsecutive=bPrevious&&bPrevious.post===post?1:0;
+
+return aConsecutive-bConsecutive||
+getOfficerMonthPostCount(a.id,post)-getOfficerMonthPostCount(b.id,post)||
+getOfficerPostCount(a.id,post)-getOfficerPostCount(b.id,post)||
+getOfficerTotalCount(a.id)-getOfficerTotalCount(b.id)||
+(Number(rotation[a.id])||0)-(Number(rotation[b.id])||0)||
+dailyTie(a.id)-dailyTie(b.id);
+}
+function pickTL(pool,post,used,rotation){
+return pool.filter(o=>o.tl&&o.eligible[post]&&!used.has(o.id)).sort((a,b)=>candidateSort(a,b,post,rotation))[0]||null;
+}
+function pickCandidate(pool,post,used,condition,rotation){
+return pool.filter(o=>o.eligible[post]&&!used.has(o.id)&&condition(o)).sort((a,b)=>candidateSort(a,b,post,rotation))[0]||null;
+}
+
+/* AUTOMATIC DEPLOYMENT */
+function generate(){
+const pool=getPool();
+const assign=Object.fromEntries([...POSTS,{id:"PP",slots:null}].map(p=>[p.id,[]]));
+const used=new Set();
+const rotation=(()=>{try{return JSON.parse(localStorage.getItem(ROTATION)||"{}")}catch(e){return {}}})();
+const errors=[];
+
+/* 1. TL */
+for(const p of POSTS){
+const tl=pickTL(pool,p.id,used,rotation);
+if(!tl){errors.push("No eligible TL available for "+p.id);continue;}
+addToPost(assign,p.id,tl,used,rotation,true);
+}
+if(errors.length){
+document.getElementById("deploymentMessage").innerHTML=`<div class="message warn">${errors.map(esc).join("; ")}</div>`;
+return;
+}
+
+/* 2. X-Ray */
+for(const p of POSTS.filter(p=>p.xray)){
+if(assign[p.id].some(o=>o.xray))continue;
+const candidate=pickCandidate(pool,p.id,used,o=>o.xray,rotation);
+if(!candidate)errors.push("X-Ray requirement cannot be met at "+p.id);
+else addToPost(assign,p.id,candidate,used,rotation);
+}
+if(errors.length){
+document.getElementById("deploymentMessage").innerHTML=`<div class="message warn">${errors.map(esc).join("; ")}</div>`;
+return;
+}
+
+/* 3. APO MINIMUM */
+for(const p of POSTS){
+const minimum=p.id==="W3A"?1:2;
+while(assign[p.id].filter(o=>o.type==="APO").length<minimum){
+const candidate=pickCandidate(pool,p.id,used,o=>o.type==="APO",rotation);
+if(!candidate)break;
+addToPost(assign,p.id,candidate,used,rotation);
+}
+}
+
+/* 4. AVSO TARGET */
+for(const p of POSTS){
+const target=p.id==="W3A"?1:2;
+while(assign[p.id].filter(o=>o.type==="AVSO").length<target&&assign[p.id].length<p.slots){
+const candidate=pickCandidate(pool,p.id,used,o=>o.type==="AVSO",rotation);
+if(!candidate)break;
+addToPost(assign,p.id,candidate,used,rotation);
+}
+}
+
+/* 5. FEMALE OFFICER BALANCE */
+for(const postId of ["G1","GS19","W7"]){
+while(assign[postId].filter(o=>o.female).length<2&&assign[postId].length<POSTS.find(p=>p.id===postId).slots){
+const candidate=pickCandidate(pool,postId,used,o=>o.female,rotation);
+if(!candidate)break;
+addToPost(assign,postId,candidate,used,rotation);
+}
+}
+
+/* 6. FILL REMAINING SLOTS */
+for(const p of POSTS){
+while(assign[p.id].length<p.slots){
+const targetNotMet=p.id!=="W3A"&&assign[p.id].filter(o=>o.female).length<2;
+const candidates=pool.filter(o=>o.eligible[p.id]&&!used.has(o.id)).sort((a,b)=>{
+const aFemale=targetNotMet&&!a.female?1:0;
+const bFemale=targetNotMet&&!b.female?1:0;
+const aAVSO=a.type==="AVSO"?0:1;
+const bAVSO=b.type==="AVSO"?0:1;
+return aFemale-bFemale||aAVSO-bAVSO||candidateSort(a,b,p.id,rotation);
+});
+if(!candidates.length)break;
+addToPost(assign,p.id,candidates[0],used,rotation);
+}
+}
+
+/* 7. PP DRIVERS */
+assign.PP=getAvailableDrivers().map(o=>({
+id:o.id,name:o.name,type:"DRIVER",female:false,xray:!!o.xray,isTL:false,isDriver:true,manual:false
+}));
+
+/* Only commit the TL rotation after the deployment has passed
+   the required TL and X-Ray checks. */
+lastAssignments=assign;
+try{localStorage.setItem(ROTATION,JSON.stringify(rotation));}catch(e){}
+
+const warnings=[];
+for(const p of POSTS){
+const list=assign[p.id];
+if(list.length<p.slots)warnings.push(p.id+" has "+(p.slots-list.length)+" unfilled slot(s)");
+if(list.filter(o=>o.type==="APO").length<(p.id==="W3A"?1:2))warnings.push(p.id+" APO minimum not met");
+if(p.id!=="W3A"&&list.filter(o=>o.female).length<2)warnings.push(p.id+" has fewer than 2 Female Officers");
+}
+document.getElementById("deploymentMessage").innerHTML=`<div class="message ${warnings.length?"warn":"ok"}">${warnings.length?"Deployment generated with warnings: "+warnings.map(esc).join("; "):"Deployment generated successfully."} PP Drivers automatically assigned: ${assign.PP.length}. Standby Drivers manually selected: ${backupPPSelected.size}.</div>`;
+renderDeployment();renderRemaining();renderStandbyManual();saveHistory(getCombinedAssignments());
+}
+
+/* DEPLOYMENT DISPLAY */
+function getOfficerIdClass(o){
+if(o.female&&o.xray)return "id-female-xray";
+if(o.female)return "id-female";
+if(o.xray)return "id-xray";
+return "id-normal";
+}
+function officerLine(o){return `<span class="officer-id ${getOfficerIdClass(o)}">${esc(o.id)}</span> — ${esc(o.name)}`;}
+function getDisplayPosts(){return [...POSTS,{id:"PP",slots:null},...EXTRA_POSTS];}
+function getSupportList(post,assignments){
+return assignments?.postSupportAssignments?.[post]||postSupportAssignments[post]||[];
+}
+
+/* FOUR SUPPORT TYPES SUMMARY */
+function renderSupportSummary(assignments){
+const counts={"ER APO":0,"ER AVSO":0,"ASU APO":0,"ASU AVSO":0};
+SUPPORT_ELIGIBLE_POSTS.forEach(post=>{
+getSupportList(post,assignments).forEach(type=>{if(counts[type]!==undefined)counts[type]++;});
+});
+return `
+<div class="support-summary">
+<h3>Additional Support Manpower</h3>
+<p class="small">Excluded from Normal Daily Manpower.</p>
+<div class="stats">
+${SUPPORT_TYPES.map(type=>`<div class="stat"><strong>${counts[type]}</strong><span>${type}</span></div>`).join("")}
+</div>
+</div>`;
+}
+
+/* SUPPORT ASSIGNMENT CONTROLS */
+function renderPostSupport(post,assignments,editable=false){
+if(!SUPPORT_ELIGIBLE_POSTS.includes(post))return "";
+if(!editable)return "";
+const list=getSupportList(post,assignments);
+const entries=list.map((type,index)=>`
+<span class="support-entry">${esc(type)}
+<button type="button" onclick="removePostSupport('${post}',${index})">×</button>
+</span>`).join("");
+return `
+<div class="post-support no-print">
+<div class="small">Add support team:</div>
+<select onchange="addPostSupport('${post}',this.value);this.value=''">
+<option value="">Select Support Officer</option>
+<option value="ER APO">ER APO</option>
+<option value="ER AVSO">ER AVSO</option>
+<option value="ASU APO">ASU APO</option>
+<option value="ASU AVSO">ASU AVSO</option>
+</select>
+<div>${entries}</div>
+</div>`;
+}
+function addPostSupport(post,type){
+if(!SUPPORT_ELIGIBLE_POSTS.includes(post)||!SUPPORT_TYPES.includes(type))return;
+if(!Array.isArray(postSupportAssignments[post]))postSupportAssignments[post]=[];
+postSupportAssignments[post].push(type);
+save();updateAfterManualChange();
+}
+function removePostSupport(post,index){
+if(!Array.isArray(postSupportAssignments[post]))return;
+postSupportAssignments[post].splice(index,1);
+save();updateAfterManualChange();
+}
+
+/* POST LIST */
+function renderPostList(assignments,editable=false){
+return getDisplayPosts().map(p=>{
+const list=assignments[p.id]||[];
+const supportList=getSupportList(p.id,assignments);
+const total=list.length+supportList.length;
+const count=p.slots===null?String(total):total+"/"+p.slots;
+const entries=[
+...list.map(o=>`
+<li>
+${officerLine(o)}
+${o.isDriver&&!o.isBackupDriver?' <span class="small">(PP Driver)</span>':''}
+${o.manual?' <span class="small">(Manual)</span>':''}
+${editable?` <button type="button" class="remove-deployed no-print" title="Remove and move to Standby Officers" aria-label="Remove ${esc(o.id)} from deployment" onclick="removeDeployedOfficer('${p.id}','${o.id}')">×</button>`:""}
+</li>`),
+...supportList.map(type=>`<li><b>${esc(type)}</b></li>`)
+].join("");
+return `
+<div class="post">
+<h3>${esc(p.id)} (${count})</h3>
+${entries?`<ol>${entries}</ol>`:'<p class="small">No Officer assigned.</p>'}
+${renderPostSupport(p.id,assignments,editable)}
+</div>`;
+}).join("");
+}
+
+/* COMBINED ASSIGNMENTS */
+function getCombinedAssignments(){
+const combined={PS:[],APS:[]};
+const ps=getRoleOfficer("PS",selectedPS);
+if(ps)combined.PS.push({...ps,type:"PS",manual:true});
+selectedAPS.forEach(id=>{
+const aps=getRoleOfficer("APS",id);
+if(aps)combined.APS.push({...aps,type:"APS",manual:true});
+});
+getDisplayPosts().forEach(p=>{combined[p.id]=(lastAssignments?.[p.id]||[]).map(o=>({...o}));});
+if(!Array.isArray(combined.PP))combined.PP=[];
+getBackupPPDriverRecords().forEach(o=>{
+if(combined.PP.some(existing=>existing.id===o.id))return;
+combined.PP.push({...o});
+});
+const already=new Set();
+Object.keys(combined).forEach(post=>{(combined[post]||[]).forEach(o=>already.add(o.id));});
+officers.forEach(o=>{
+if(!standbySelected.has(o.id))return;
+const selected=getManualPost(o.id);
+if(!selected||already.has(o.id)||!combined[selected])return;
+combined[selected].push({id:o.id,name:o.name,type:o.driver?"DRIVER":o.type,female:o.female,xray:o.xray,isTL:false,isDriver:!!o.driver,manual:true,isStandby:true});
+already.add(o.id);
+});
+officers.forEach(o=>{
+if(standbySelected.has(o.id))return;
+const selected=getManualPost(o.id);
+if(!selected||already.has(o.id)||!combined[selected])return;
+combined[selected].push({id:o.id,name:o.name,type:o.driver?"DRIVER":o.type,female:o.female,xray:o.xray,isTL:false,isDriver:!!o.driver,manual:true,isStandby:false});
+already.add(o.id);
+});
+combined.postSupportAssignments=JSON.parse(JSON.stringify(postSupportAssignments));
+return combined;
+}
+function renderDeployment(){
+const target=document.getElementById("deploymentResults");
+if(!lastAssignments){target.innerHTML="";return;}
+const combined=getCombinedAssignments();
+target.innerHTML=renderRoleAssignments(combined)+renderSupportSummary(combined)+renderPostList(combined,true);
+resetImage();
+}
+function updateAfterManualChange(){
+if(!lastAssignments)return;
+saveHistory(getCombinedAssignments());
+renderDeployment();renderRemaining();renderStandbyManual();
+}
+
+/* REMOVE DEPLOYED OFFICER */
+function removeDeployedOfficer(post,id){
+id=String(id);
+if(!lastAssignments)return;
+let removed=false;
+const list=Array.isArray(lastAssignments[post])?lastAssignments[post]:[];
+const index=list.findIndex(o=>String(o.id)===id);
+if(index>=0){list.splice(index,1);removed=true;}
+
+Object.keys(manualAssignments).forEach(key=>{
+const parts=key.split(":");
+const officerId=parts.slice(1).join(":");
+if(officerId===id){delete manualAssignments[key];removed=true;}
+});
+
+if(backupPPSelected.has(id)){backupPPSelected.delete(id);removed=true;}
+
+if(removed&&!EXCLUDED.has(id)&&!BACKUP_PP_DRIVERS.some(o=>o.id===id)){
+standbySelected.add(id);
+doubleOff.delete(id);
+onLeave.delete(id);
+}
+if(!removed)return;
+save();
+refresh();
+updateAfterManualChange();
+}
+
+/* IMAGE RESET */
+function resetImage(){
+document.getElementById("imagePreview").style.display="none";
+document.getElementById("imageActions").style.display="none";
+document.getElementById("imageHint").textContent="";
+currentImageBlob=null;currentImageFile=null;
+}
+
+/* DEPLOYMENT HISTORY */
+function saveHistory(assignments){
+const key=todayKey();
+const history=getHistory();
+history[key]={date:key,assignments:JSON.parse(JSON.stringify(assignments)),savedAt:new Date().toISOString()};
+try{
+localStorage.setItem(HISTORY,JSON.stringify(history));
+renderHistoryOptions();renderOfficerHistoryOptions();
+document.getElementById("historyMessage").textContent="Today's deployment has been saved: "+displayDate(key);
+}catch(e){
+document.getElementById("historyMessage").textContent="Unable to save history. Your browser storage may be full.";
+}
+}
+function renderHistoryOptions(){
+const select=document.getElementById("historySelect");
+const current=select.value;
+const history=getHistory();
+const dates=Object.keys(history).sort().reverse();
+select.innerHTML='<option value="">Select a saved deployment</option>'+dates.map(date=>`<option value="${date}">${displayDate(date)}</option>`).join("");
+if(dates.includes(current))select.value=current;
+}
+function viewHistory(date){
+const target=document.getElementById("historyResults");
+if(!date){target.innerHTML="";return;}
+const record=getHistory()[date];
+if(!record){target.innerHTML="";document.getElementById("historyMessage").textContent="No saved record found.";return;}
+const assignments=record.assignments||{};
+target.innerHTML=`
+<div class="message ok">Saved deployment: ${displayDate(date)}</div>
+${renderRoleAssignments(assignments)}
+${renderSupportSummary(assignments)}
+${renderPostList(assignments,false)}`;
+document.getElementById("historyMessage").textContent="Viewing saved deployment history. This does not change today's deployment.";
+}
+function showTodayDeployment(){
+const key=todayKey();const history=getHistory();
+if(history[key]){document.getElementById("historySelect").value=key;viewHistory(key);}
+else{
+document.getElementById("historyMessage").textContent="No deployment has been saved for today yet.";
+document.getElementById("historyResults").innerHTML="";
+}
+}
+
+/* OFFICER HISTORY */
+function renderOfficerHistoryOptions(){
+const select=document.getElementById("officerHistorySelect");
+const current=select.value;
+const historyOfficers=[...officers.filter(o=>!EXCLUDED.has(o.id)),...BACKUP_PP_DRIVERS];
+const unique=new Map();
+historyOfficers.forEach(o=>unique.set(o.id,o));
+select.innerHTML='<option value="">Select Officer</option>'+
+[...unique.values()].map(o=>`<option value="${o.id}">${o.id} — ${esc(o.name)}${o.driver||BACKUP_PP_DRIVERS.some(b=>b.id===o.id)?" (Driver)":""}</option>`).join("");
+if(unique.has(current))select.value=current;
+}
+function viewOfficerHistory(id){
+const target=document.getElementById("officerHistoryResults");
+if(!id){target.innerHTML="";return;}
+const history=getHistory();const records=[];
+Object.keys(history).sort().reverse().forEach(date=>{
+const assignments=history[date].assignments||{};
+Object.entries(assignments).forEach(([post,list])=>{
+if(post==="postSupportAssignments"||!Array.isArray(list))return;
+list.forEach(o=>{if(String(o.id)===String(id))records.push({date,post,manual:!!o.manual,standby:!!o.isStandby,backup:!!o.isBackupDriver});});
+});
+});
+const officer=officers.find(o=>o.id===id)||BACKUP_PP_DRIVERS.find(o=>o.id===id);
+if(!records.length){target.innerHTML='<p class="small">No deployment history recorded for this Officer yet.</p>';return;}
+target.innerHTML=`
+<div class="message ok">${esc(officer?.name||"Officer")} · ${records.length} recorded deployment(s)</div>
+${records.map(r=>`<div class="history-record"><b>${displayDate(r.date)}</b> — ${esc(r.post)}${r.manual?' <span class="small">(Manual)</span>':''}</div>`).join("")}`;
+}
+
+/* IMAGE EXPORT */
+function renderPostListForImage(assignments){
+return getDisplayPosts().map(p=>{
+const list=assignments[p.id]||[];
+const supportList=getSupportList(p.id,assignments);
+const total=list.length+supportList.length;
+const entries=[
+...list.map(o=>`
+<li>
+<span style="color:#263746;font-weight:700">${esc(o.id)}</span>
+— ${esc(o.name)}
+${o.isDriver&&!o.isBackupDriver?' (PP Driver)':''}
+</li>`),
+...supportList.map(type=>`<li><b>${esc(type)}</b></li>`)
+].join("");
+return `
+<div class="post">
+<h3>${esc(p.id)} (${total})</h3>
+${entries?`<ol>${entries}</ol>`:'<p style="font-size:12px;color:#718397">No Officer assigned.</p>'}
+</div>`;
+}).join("");
+}
+function renderRoleAssignmentsForImage(assignments){
+const psList=assignments.PS||[];
+const apsList=assignments.APS||[];
+return `
+<div class="capture-role"><h3>PS</h3>
+${psList.length?`<ol>${psList.map(o=>`<li><span style="font-weight:700">${esc(o.id)}</span> — ${esc(o.name)}</li>`).join("")}</ol>`:'<p style="font-size:12px;color:#718397">Not selected.</p>'}
+</div>
+<div class="capture-role"><h3>APS</h3>
+${apsList.length?`<ol>${apsList.map(o=>`<li><span style="font-weight:700">${esc(o.id)}</span> — ${esc(o.name)}</li>`).join("")}</ol>`:'<p style="font-size:12px;color:#718397">Not selected.</p>'}
+</div>`;
+}
+function buildCapture(assignments,dateLabel){
+const capture=document.getElementById("deploymentCapture");
+capture.innerHTML=`
+<div class="capture-title">
+<h2>DAILY DEPLOYMENT</h2>
+<p>Airside Daily Deployment · ${esc(dateLabel)}</p>
+</div>
+${renderRoleAssignmentsForImage(assignments)}
+${renderPostListForImage(assignments)}
+<div class="capture-footer">Airside · Internal Deployment Notice</div>`;
+return capture;
+}
+async function createDeploymentImage(assignments,dateLabel){
+if(typeof html2canvas==="undefined"){
+alert("Image function could not load. Please check your internet connection and try again.");
+return null;
+}
+const capture=buildCapture(assignments,dateLabel);
+const canvas=await html2canvas(capture,{scale:2,backgroundColor:"#ffffff",useCORS:true});
+return await new Promise(resolve=>canvas.toBlob(blob=>resolve(blob),"image/png"));
+}
+async function saveDeploymentImage(){
+if(!lastAssignments){alert("Please generate a deployment first.");return;}
+const button=document.querySelector('button[onclick="saveDeploymentImage()"]');
+button.disabled=true;button.textContent="Preparing Image...";
+try{
+const blob=await createDeploymentImage(getCombinedAssignments(),displayDate(todayKey()));
+if(!blob){alert("Unable to create the image. Please try again.");return;}
+currentImageBlob=blob;
+currentImageFile=new File([blob],"Airside-Daily-Deployment-"+todayKey()+".png",{type:"image/png"});
+const url=URL.createObjectURL(blob);
+const preview=document.getElementById("imagePreview");
+preview.src=url;preview.style.display="block";
+document.getElementById("imageActions").style.display="flex";
+document.getElementById("imageHint").textContent="Preview ready. Tap Share / Save Image to save it to Photos or share through WhatsApp.";
+preview.scrollIntoView({behavior:"smooth",block:"center"});
+}catch(e){alert("Image creation failed. Please try again.");}
+finally{button.disabled=false;button.textContent="Save Deployment Image";}
+}
+async function shareDeploymentImage(){
+if(!currentImageBlob||!currentImageFile){alert("Please create the image first.");return;}
+try{
+if(navigator.canShare&&navigator.canShare({files:[currentImageFile]})){
+await navigator.share({files:[currentImageFile],title:"Airside Daily Deployment",text:"Daily Deployment"});
+}else{
+downloadDeploymentImage();
+document.getElementById("imageHint").textContent="Image downloaded. Open it and save it to Photos, or share it through WhatsApp.";
+}
+}catch(e){
+if(e.name!=="AbortError")document.getElementById("imageHint").textContent="Sharing was not available. Please use Download Image instead.";
+}
+}
+function downloadDeploymentImage(){
+if(!currentImageBlob){alert("Please create the image first.");return;}
+const url=URL.createObjectURL(currentImageBlob);
+const a=document.createElement("a");
+a.href=url;a.download="Airside-Daily-Deployment-"+todayKey()+".png";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+
+/* MANUAL ASSIGNMENTS */
+function getManualPost(id){
+for(const key of Object.keys(manualAssignments)){
+const parts=key.split(":");
+if(parts.slice(1).join(":")===id)return manualAssignments[key];
+}
+return "";
+}
+function getRemaining(){
+if(!lastAssignments)return [];
+const assigned=new Set();
+const combined=getCombinedAssignments();
+Object.keys(combined).forEach(post=>{
+if(post==="postSupportAssignments")return;
+(combined[post]||[]).forEach(o=>assigned.add(o.id));
+});
+return getPool().filter(o=>!assigned.has(o.id)&&!getManualPost(o.id));
+}
+function postSelect(id,kind){
+const selected=getManualPost(id);
+return `
+<select onchange="setManualPost('${kind}','${id}',this.value)">
+<option value="" ${selected===""?"selected":""}>PS to assign</option>
+${MANUAL_POSTS.map(p=>`<option value="${esc(p)}" ${selected===p?"selected":""}>${esc(p)}</option>`).join("")}
+</select>`;
+}
+function setManualPost(kind,id,value){
+Object.keys(manualAssignments).forEach(key=>{
+const parts=key.split(":");
+if(parts.slice(1).join(":")===id)delete manualAssignments[key];
+});
+if(value)manualAssignments[kind+":"+id]=value;
+save();
+if(lastAssignments)updateAfterManualChange();
+else renderStandbyManual();
+}
+function renderRemaining(){
+const target=document.getElementById("remainingList");
+if(!lastAssignments){target.textContent="Generate deployment first.";return;}
+const list=getRemaining();
+target.innerHTML=list.length?list.map(o=>`
+<div class="manual-row"><span>${officerLine(o)}</span>${postSelect(o.id,"remaining")}</div>`).join(""):"No remaining Officers.";
+}
+function renderStandbyManual(){
+const list=getStandby();
+document.getElementById("standbyManualList").innerHTML=list.length?list.map(o=>`
+<div class="manual-row"><span>${officerLine(o)}${o.driver?' <span class="small">(PP Driver)</span>':''}</span>${postSelect(o.id,"standby")}</div>`).join(""):"No Standby Officers selected.";
+}
+
+/* CLEAR */
+function clearDeployment(){
+lastAssignments=null;
+manualAssignments={};
+SUPPORT_ELIGIBLE_POSTS.forEach(post=>{postSupportAssignments[post]=[];});
+save();
+document.getElementById("deploymentMessage").innerHTML="";
+document.getElementById("deploymentResults").innerHTML="";
+document.getElementById("remainingList").textContent="Generate deployment first.";
+document.getElementById("imagePreview").style.display="none";
+document.getElementById("imageActions").style.display="none";
+document.getElementById("imageHint").textContent="";
+currentImageBlob=null;currentImageFile=null;
+renderStandbyManual();
+}
+
+/* ELIGIBILITY */
+function renderRoster(){
+const q=(document.getElementById("rosterSearch").value||"").toLowerCase();
+document.getElementById("rosterBody").innerHTML=officers.filter(o=>(o.id+" "+o.name).toLowerCase().includes(q)).map(o=>`
+<tr>
+<td>${o.id}</td><td>${esc(o.name)}</td><td>${o.driver?"DRIVER":o.type}</td><td>Group ${o.group}</td>
+<td>${o.female?"Yes":"—"}</td><td>${o.xray?"Yes":"—"}</td><td>${o.tl?"Yes":"—"}</td><td>${o.driver?"Yes":"—"}</td>
+${POSTS.map(p=>`<td>${o.driver?"—":`<input type="checkbox" ${o.eligible[p.id]?"checked":""} onchange="setEligibility('${o.id}','${p.id}',this.checked)">`}</td>`).join("")}
+</tr>`).join("");
+}
+function setEligibility(id,post,value){
+const o=officers.find(x=>x.id===id);
+if(o&&!o.driver){o.eligible[post]=value;save();}
+}
+
+/* START */
+load();
+loadRosterLink();
+renderRoleOptions();
+renderGroups();
+renderRoster();
+refresh();
+renderHistoryOptions();
+renderOfficerHistoryOptions();
+</script>
+</body>
+</html>
